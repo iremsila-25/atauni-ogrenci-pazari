@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kategoriler – ATAÜNİ Pazarı</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="js/app.js"></script>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <a href="index.html" class="nav-logo">ATAÜNİ<span class="dot">·</span>PAZAR</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Ana Sayfa</a></li>
+      <li><a href="products.html">Ürünler</a></li>
+      <li><a href="Kategoriler.html" class="active">Kategoriler</a></li>
+      <li><a href="sell.html">İlan Ver</a></li>
+      <li><a href="cart.html">Sepet</a></li>
+      <li><a href="favorites.html">Favoriler</a></li>
+      <li><a href="messages.html">Mesajlar</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button id="themeToggle" class="nav-icon-btn" onclick="toggleTheme()" title="Tema Değiştir">🌙</button>
+      <a href="favorites.html" class="nav-icon-btn">♥</a>
+      <a href="cart.html" class="nav-icon-btn">🛒</a>
+      <a href="sell.html" class="btn-nav-primary">+ İlan Ver</a>
+      <a href="profile.html" class="nav-icon-btn">👤</a>
+    </div>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Ana Sayfa</a>
+  <a href="products.html">📦 Ürünler</a>
+  <a href="Kategoriler.html">🏷️ Kategoriler</a>
+  <a href="sell.html">➕ İlan Ver</a>
+  <a href="cart.html">🛒 Sepet</a>
+  <a href="favorites.html">♥ Favoriler</a>
+  <a href="messages.html">💬 Mesajlar</a>
+  <a href="profile.html">👤 Profil</a>
+  <a href="login.html">🔑 Giriş Yap</a>
+</div>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <h1>🏷️ Kategoriler</h1>
+    <p>İstediğin kategoriye göz at ve ilanları filtrele</p>
+  </div>
+</div>
+
+<div class="section">
+  <!-- İSTATİSTİKLER -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-box"><span class="num" id="statTotal">0</span><span class="lbl">Toplam Ürün</span></div>
+    <div class="stat-box"><span class="num">6</span><span class="lbl">Kategori</span></div>
+    <div class="stat-box"><span class="num" id="statUser">0</span><span class="lbl">Kullanıcı İlanı</span></div>
+  </div>
+
+  <div class="section-title">Tüm Kategoriler</div>
+
+  <div class="cats-grid">
+    <a href="products.html?cat=Kitap" class="cat-card" style="animation-delay:0.05s">
+      <span class="cat-icon">📚</span>
+      <div class="cat-name">Kitap</div>
+      <div class="cat-desc">Ders kitapları, romanlar, ansiklopediler ve daha fazlası</div>
+      <span class="cat-count" id="cnt-Kitap">0 ürün</span>
+      <span class="cat-arrow">Göz At →</span>
+    </a>
+    <a href="products.html?cat=Elektronik" class="cat-card" style="animation-delay:0.1s">
+      <span class="cat-icon">💻</span>
+      <div class="cat-name">Elektronik</div>
+      <div class="cat-desc">Bilgisayar, telefon, tablet ve elektronik aksesuarlar</div>
+      <span class="cat-count" id="cnt-Elektronik">0 ürün</span>
+      <span class="cat-arrow">Göz At →</span>
+    </a>
+    <a href="products.html?cat=Mobilya" class="cat-card" style="animation-delay:0.15s">
+      <span class="cat-icon">🪑</span>
+      <div class="cat-name">Mobilya</div>
+      <div class="cat-desc">Masa, sandalye, raf ve oda dekorasyon ürünleri</div>
+      <span class="cat-count" id="cnt-Mobilya">0 ürün</span>
+      <span class="cat-arrow">Göz At →</span>
+    </a>
+    <a href="products.html?cat=Kırtasiye" class="cat-card" style="animation-delay:0.2s">
+      <span class="cat-icon">✏️</span>
+      <div class="cat-name">Kırtasiye</div>
+      <div class="cat-desc">Kalem, defter, klasör ve okul malzemeleri</div>
+      <span class="cat-count" id="cnt-Kırtasiye">0 ürün</span>
+      <span class="cat-arrow">Göz At →</span>
+    </a>
+    <a href="products.html?cat=Giyim" class="cat-card" style="animation-delay:0.25s">
+      <span class="cat-icon">👕</span>
+      <div class="cat-name">Giyim</div>
+      <div class="cat-desc">Kıyafet, ayakkabı, çanta ve aksesuar</div>
+      <span class="cat-count" id="cnt-Giyim">0 ürün</span>
+      <span class="cat-arrow">Göz At →</span>
+    </a>
+    <a href="products.html?cat=Diğer" class="cat-card" style="animation-delay:0.3s">
+      <span class="cat-icon">📦</span>
+      <div class="cat-name">Diğer</div>
+      <div class="cat-desc">Kategoriye girmeyen tüm ürünler burada</div>
+      <span class="cat-count" id="cnt-Diğer">0 ürün</span>
+      <span class="cat-arrow">Göz At →</span>
+    </a>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 <strong>ATAÜNİ Öğrenci Pazarı</strong> · Atatürk Üniversitesi</p>
+</footer>
+
+<script>
+const CATS = ["Kitap","Elektronik","Mobilya","Kırtasiye","Giyim","Diğer"];
+
+function updateCounts() {
+  const all = getProducts();
+  const userProducts = JSON.parse(localStorage.getItem("products") || "[]");
+
+  document.getElementById("statTotal").textContent = all.length;
+  document.getElementById("statUser").textContent = userProducts.length;
+
+  CATS.forEach(cat => {
+    const count = all.filter(p => p.cat === cat).length;
+    const el = document.getElementById("cnt-" + cat);
+    if (el) el.textContent = count + " ürün";
+  });
+}
+
+updateCounts();
+</script>
+</body>
+</html>

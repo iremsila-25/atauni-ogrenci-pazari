@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mesajlarım – ATAÜNİ Pazarı</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="js/app.js"></script>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <a href="index.html" class="nav-logo">ATAÜNİ<span class="dot">·</span>PAZAR</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Ana Sayfa</a></li>
+      <li><a href="products.html">Ürünler</a></li>
+      <li><a href="sell.html">İlan Ver</a></li>
+      <li><a href="cart.html">Sepet</a></li>
+      <li><a href="favorites.html">Favoriler</a></li>
+      <li><a href="messages.html" class="active">Mesajlar</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button id="themeToggle" class="nav-icon-btn" onclick="toggleTheme()" title="Tema Değiştir">🌙</button>
+      <a href="favorites.html" class="nav-icon-btn">♥</a>
+      <a href="cart.html" class="nav-icon-btn">🛒</a>
+      <a href="sell.html" class="btn-nav-primary">+ İlan Ver</a>
+      <a href="profile.html" class="nav-icon-btn">👤</a>
+    </div>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Ana Sayfa</a>
+  <a href="products.html">📦 Ürünler</a>
+  <a href="sell.html">➕ İlan Ver</a>
+  <a href="cart.html">🛒 Sepet</a>
+  <a href="favorites.html">♥ Favoriler</a>
+  <a href="messages.html">💬 Mesajlar</a>
+  <a href="profile.html">👤 Profil</a>
+  <a href="login.html">🔑 Giriş Yap</a>
+</div>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <h1>💬 Mesajlarım</h1>
+    <p>Satıcı ve alıcılarla iletişim kur</p>
+  </div>
+</div>
+
+<div id="mainContent"></div>
+
+<footer>
+  <p>© 2026 <strong>ATAÜNİ Öğrenci Pazarı</strong> · Atatürk Üniversitesi</p>
+</footer>
+
+<script>
+const DEMO_CONVS = [
+  { id:"conv1", with:"Ahmet Yılmaz", product:"Java Programlama Kitabı",
+    messages:[
+      { from:"them", text:"Merhaba, kitap hâlâ satılık mı?", time:"10:30" },
+      { from:"me",   text:"Evet, müsait!", time:"10:32" },
+      { from:"them", text:"Fiyatta indirim yapabilir misiniz?", time:"10:35" },
+    ]},
+  { id:"conv2", with:"Zeynep Kaya", product:"Hesap Makinesi",
+    messages:[
+      { from:"me",   text:"Hesap makinesiyle ilgileniyor musunuz?", time:"Dün" },
+      { from:"them", text:"Evet, hangi model?", time:"Dün" },
+    ]},
+];
+
+let conversations = JSON.parse(localStorage.getItem("conversations") || "null") || DEMO_CONVS;
+if (!localStorage.getItem("conversations")) localStorage.setItem("conversations", JSON.stringify(conversations));
+
+function render() {
+  const mc = document.getElementById("mainContent");
+  mc.innerHTML = `
+    <div class="messages-wrap">
+      <div class="conv-panel" id="convPanel">
+        <div class="conv-panel-header">
+          💬 Sohbetler
+          <span style="background:var(--orange);color:white;font-size:11px;padding:2px 8px;border-radius:20px;">${conversations.length}</span>
+        </div>
+        <div id="convList"></div>
+      </div>
+      <div class="chat-panel" id="chatPanel">
+        <div class="chat-placeholder"><span>💬</span><p>Bir sohbet seçin</p></div>
+      </div>
+    </div>`;
+
+  const convList = document.getElementById("convList");
+  conversations.forEach(conv => {
+    const last = conv.messages[conv.messages.length - 1];
+    const div = document.createElement("div");
+    div.className = "conv-item";
+    div.innerHTML = `
+      <div class="conv-avatar">${initials(conv.with)}${last?.from==="them"?'<span class="dot"></span>':''}</div>
+      <div class="conv-info">
+        <div class="name">${conv.with}</div>
+        <div class="preview">${last?.text || ""}</div>
+        <span class="tag">📦 ${conv.product}</span>
+      </div>
+      <div class="conv-time">${last?.time || ""}</div>`;
+    div.addEventListener("click", () => openConv(conv, div));
+    convList.appendChild(div);
+  });
+}
+
+function openConv(conv, itemEl) {
+  document.querySelectorAll(".conv-item").forEach(el => el.classList.remove("active"));
+  if (itemEl) itemEl.classList.add("active");
+  document.getElementById("convPanel").classList.remove("mobile-hide");
+  document.getElementById("convPanel").classList.add("mobile-hide");
+  document.getElementById("chatPanel").classList.add("mobile-show");
+
+  const panel = document.getElementById("chatPanel");
+  panel.innerHTML = `
+    <div class="chat-header">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <div class="av">${initials(conv.with)}</div>
+      <div><div class="hname">${conv.with}</div><div class="hprod">📦 ${conv.product}</div></div>
+    </div>
+    <div class="msgs-area" id="msgsArea"></div>
+    <div class="input-area">
+      <textarea id="msgInput" placeholder="Mesaj yazın..." rows="1" onkeydown="handleKey(event,'${conv.id}')"></textarea>
+      <button class="btn-send" onclick="sendMsg('${conv.id}')">Gönder</button>
+    </div>`;
+
+  renderMsgs(conv);
+  const ta = document.getElementById("msgInput");
+  ta.addEventListener("input", function(){ this.style.height="auto"; this.style.height=Math.min(this.scrollHeight,100)+"px"; });
+}
+
+function renderMsgs(conv) {
+  const area = document.getElementById("msgsArea");
+  if (!area) return;
+  area.innerHTML = "";
+  conv.messages.forEach(msg => {
+    const row = document.createElement("div");
+    row.className = "msg-row " + (msg.from === "me" ? "me" : "");
+    row.innerHTML = `<div class="bubble ${msg.from==="me"?"me":"them"}">${msg.text}<div class="btime">${msg.time}</div></div>`;
+    area.appendChild(row);
+  });
+  area.scrollTop = area.scrollHeight;
+}
+
+function handleKey(e, id) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMsg(id); } }
+
+function sendMsg(convId) {
+  const input = document.getElementById("msgInput");
+  const text = input.value.trim();
+  if (!text) return;
+  const conv = conversations.find(c => c.id === convId);
+  if (!conv) return;
+  const now = new Date();
+  conv.messages.push({ from:"me", text, time: now.getHours()+":"+String(now.getMinutes()).padStart(2,"0") });
+  localStorage.setItem("conversations", JSON.stringify(conversations));
+  input.value = ""; input.style.height = "auto";
+  renderMsgs(conv);
+  render();
+  setTimeout(() => document.querySelectorAll(".conv-item").forEach(el => { if(el.querySelector(".name")?.textContent===conv.with) el.classList.add("active"); }), 10);
+}
+
+function goBack() {
+  document.getElementById("convPanel").classList.remove("mobile-hide");
+  document.getElementById("chatPanel").classList.remove("mobile-show");
+}
+
+render();
+</script>
+</body>
+</html>

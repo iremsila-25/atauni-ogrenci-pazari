@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Favorilerim – ATAÜNİ Pazarı</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="js/app.js"></script>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <a href="index.html" class="nav-logo">ATAÜNİ<span class="dot">·</span>PAZAR</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Ana Sayfa</a></li>
+      <li><a href="products.html">Ürünler</a></li>
+      <li><a href="sell.html">İlan Ver</a></li>
+      <li><a href="cart.html">Sepet</a></li>
+      <li><a href="favorites.html" class="active">Favoriler</a></li>
+      <li><a href="messages.html">Mesajlar</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button id="themeToggle" class="nav-icon-btn" onclick="toggleTheme()" title="Tema Değiştir">🌙</button>
+      <a href="cart.html" class="nav-icon-btn">🛒</a>
+      <a href="sell.html" class="btn-nav-primary">+ İlan Ver</a>
+      <a href="profile.html" class="nav-icon-btn">👤</a>
+    </div>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Ana Sayfa</a>
+  <a href="products.html">📦 Ürünler</a>
+  <a href="sell.html">➕ İlan Ver</a>
+  <a href="cart.html">🛒 Sepet</a>
+  <a href="favorites.html">♥ Favoriler</a>
+  <a href="messages.html">💬 Mesajlar</a>
+  <a href="profile.html">👤 Profil</a>
+  <a href="login.html">🔑 Giriş Yap</a>
+</div>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <h1>❤️ Favorilerim</h1>
+    <p id="favSub">Yükleniyor...</p>
+  </div>
+</div>
+
+<div class="section" id="mainSection"></div>
+
+<footer>
+  <p>© 2026 <strong>ATAÜNİ Öğrenci Pazarı</strong> · Atatürk Üniversitesi</p>
+</footer>
+
+<script>
+window.renderFavoritesPage = function() {
+  const favorites = getFavorites();
+  const allProds = getProducts();
+  const section = document.getElementById("mainSection");
+
+  const favProds = favorites.map(name => allProds.find(p => p.name === name)).filter(Boolean);
+
+  document.getElementById("favSub").textContent = favProds.length === 0
+    ? "Henüz favori eklemediniz"
+    : `${favProds.length} favori ürün`;
+
+  if (favProds.length === 0) {
+    section.innerHTML = `<div class="empty-wrap"><span class="emoji">🤍</span><h2>Favori Listeniz Boş</h2><p>Ürün sayfasında ♥ ikonuna tıklayarak favorilere ekleyin.</p><a href="products.html" class="btn-browse">Ürünleri Keşfet</a></div>`;
+    return;
+  }
+
+  const grid = document.createElement("div");
+  grid.className = "products-grid";
+
+  favProds.forEach((p, i) => {
+    const icon = CAT_ICONS[p.cat] || "📦";
+    const sn = p.name.replace(/'/g, "\\'");
+    const imgBlock = p.img
+      ? `<img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'">`
+      : icon;
+    const card = document.createElement("div");
+    card.className = "pcard " + (p.isSold ? "sold" : "");
+    card.style.animationDelay = (i * 0.04) + "s";
+    const soldOverlay = p.isSold ? `<span class="sold-badge">Satıldı</span>` : "";
+    card.innerHTML = `
+      <div class="pcard-img">${soldOverlay}${imgBlock}</div>
+      <button class="fav-btn active" onclick="toggleFav('${sn}', this)" title="Favorilerden çıkar">♥</button>
+      <div class="pcard-body">
+        <div class="pcard-cat">${p.cat}</div>
+        <div class="pcard-name">${p.name}</div>
+        <div class="pcard-footer">
+          <div class="pcard-price">${Number(p.price).toLocaleString("tr-TR")} TL</div>
+          <a href="product-detail.html?id=${p.id}" class="btn-detail">Detay</a>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  section.innerHTML = "";
+  section.appendChild(grid);
+};
+
+renderFavoritesPage();
+</script>
+</body>
+</html>

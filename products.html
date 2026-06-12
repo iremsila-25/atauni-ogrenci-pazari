@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ürünler – ATAÜNİ Pazarı</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="js/app.js"></script>
+</head>
+
+<body>
+
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <a href="index.html" class="nav-logo">ATAÜNİ<span class="dot">·</span>PAZAR</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Ana Sayfa</a></li>
+        <li><a href="products.html" class="active">Ürünler</a></li>
+        <li><a href="sell.html">İlan Ver</a></li>
+        <li><a href="cart.html">Sepet</a></li>
+        <li><a href="favorites.html">Favoriler</a></li>
+        <li><a href="messages.html">Mesajlar</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button id="themeToggle" class="nav-icon-btn" onclick="toggleTheme()" title="Tema Değiştir">🌙</button>
+        <a href="favorites.html" class="nav-icon-btn">♥</a>
+        <a href="cart.html" class="nav-icon-btn">🛒</a>
+        <a href="sell.html" class="btn-nav-primary">+ İlan Ver</a>
+        <a href="profile.html" class="nav-icon-btn">👤</a>
+      </div>
+      <button class="hamburger" id="hamburger">☰</button>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">🏠 Ana Sayfa</a>
+    <a href="products.html">📦 Ürünler</a>
+    <a href="sell.html">➕ İlan Ver</a>
+    <a href="cart.html">🛒 Sepet</a>
+    <a href="favorites.html">♥ Favoriler</a>
+    <a href="messages.html">💬 Mesajlar</a>
+    <a href="profile.html">👤 Profil</a>
+    <a href="login.html">🔑 Giriş Yap</a>
+  </div>
+
+  <div class="page-header">
+    <div class="page-header-inner">
+      <h1>Tüm Ürünler</h1>
+      <p>Kampüste ihtiyacın olan her şeyi bul</p>
+    </div>
+  </div>
+
+  <div class="products-body">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <h3>Kategoriler</h3>
+      <button class="cat-option active" onclick="setCat('', this)">
+        <span>🏪</span> Tümü <span class="count" id="cnt-all">0</span>
+      </button>
+      <button class="cat-option" onclick="setCat('Kitap', this)">
+        <span>📚</span> Kitap <span class="count" id="cnt-kitap">0</span>
+      </button>
+      <button class="cat-option" onclick="setCat('Elektronik', this)">
+        <span>💻</span> Elektronik <span class="count" id="cnt-elektronik">0</span>
+      </button>
+      <button class="cat-option" onclick="setCat('Mobilya', this)">
+        <span>🪑</span> Mobilya <span class="count" id="cnt-mobilya">0</span>
+      </button>
+      <button class="cat-option" onclick="setCat('Kırtasiye', this)">
+        <span>✏️</span> Kırtasiye <span class="count" id="cnt-kirtasiye">0</span>
+      </button>
+      <button class="cat-option" onclick="setCat('Giyim', this)">
+        <span>👕</span> Giyim <span class="count" id="cnt-giyim">0</span>
+      </button>
+      <button class="cat-option" onclick="setCat('Diğer', this)">
+        <span>📦</span> Diğer <span class="count" id="cnt-diger">0</span>
+      </button>
+
+      <div class="sidebar-divider"></div>
+      <h3>Fiyat Aralığı</h3>
+      <div class="price-inputs">
+        <input type="number" class="price-input" id="minPrice" placeholder="Min ₺" min="0" oninput="render()">
+        <input type="number" class="price-input" id="maxPrice" placeholder="Max ₺" min="0" oninput="render()">
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main>
+      <div class="content-top">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search" placeholder="Ürün ara...">
+        </div>
+        <select class="sort-select" id="sort">
+          <option value="default">Varsayılan Sıra</option>
+          <option value="price-asc">Fiyat: Düşük → Yüksek</option>
+          <option value="price-desc">Fiyat: Yüksek → Düşük</option>
+          <option value="newest">En Yeni</option>
+        </select>
+        <div class="result-count">Sonuç <span class="count-badge" id="resultCount">0</span></div>
+      </div>
+
+      <div class="active-filters" id="activeFilters"></div>
+
+      <div class="products-grid" id="productGrid"></div>
+    </main>
+  </div>
+
+  <footer>
+    <p>© 2026 <strong>ATAÜNİ Öğrenci Pazarı</strong> · Atatürk Üniversitesi</p>
+  </footer>
+
+  <script>
+    let activeCat = "";
+
+    // URL params
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("cat")) activeCat = params.get("cat");
+    if (params.get("search")) document.getElementById("search").value = params.get("search");
+
+    function setCat(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll(".cat-option").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    }
+
+    function deleteProduct(id) {
+      if (!confirm("Bu ilanı silmek istiyor musunuz?")) return;
+      const updated = JSON.parse(localStorage.getItem("products") || "[]").filter(p => p.id !== id);
+      localStorage.setItem("products", JSON.stringify(updated));
+      render();
+      showToast("🗑️ İlan başarıyla silindi.");
+    }
+
+    function updateCounts() {
+      const all = getProducts();
+      document.getElementById("cnt-all").textContent = all.length;
+      document.getElementById("cnt-kitap").textContent = all.filter(p => p.cat === "Kitap").length;
+      document.getElementById("cnt-elektronik").textContent = all.filter(p => p.cat === "Elektronik").length;
+      document.getElementById("cnt-mobilya").textContent = all.filter(p => p.cat === "Mobilya").length;
+      document.getElementById("cnt-kirtasiye").textContent = all.filter(p => p.cat === "Kırtasiye").length;
+      document.getElementById("cnt-giyim").textContent = all.filter(p => p.cat === "Giyim").length;
+      document.getElementById("cnt-diger").textContent = all.filter(p => p.cat === "Diğer").length;
+    }
+
+    function render() {
+      const search = document.getElementById("search").value.toLowerCase().trim();
+      const sort = document.getElementById("sort").value;
+      const minP = parseFloat(document.getElementById("minPrice").value) || 0;
+      const maxP = parseFloat(document.getElementById("maxPrice").value) || Infinity;
+
+      let all = getProducts();
+      updateCounts();
+
+      if (activeCat) all = all.filter(p => p.cat === activeCat);
+      if (search) all = all.filter(p => p.name.toLowerCase().includes(search) || (p.desc||"").toLowerCase().includes(search));
+      all = all.filter(p => p.price >= minP && p.price <= maxP);
+
+      if (sort === "price-asc")  all.sort((a,b) => a.price - b.price);
+      if (sort === "price-desc") all.sort((a,b) => b.price - a.price);
+      if (sort === "newest")     all.sort((a,b) => String(b.id).localeCompare(String(a.id)));
+
+      document.getElementById("resultCount").textContent = all.length;
+
+      // active filter tags
+      const af = document.getElementById("activeFilters");
+      af.innerHTML = "";
+      if (activeCat) { const t = document.createElement("div"); t.className = "filter-tag"; t.innerHTML = activeCat + " <span onclick=\"setCat('',document.querySelector('.cat-option'))\">×</span>"; af.appendChild(t); }
+      if (search)    { const t = document.createElement("div"); t.className = "filter-tag"; t.innerHTML = `"${search}" <span onclick="document.getElementById('search').value='';render()">×</span>`; af.appendChild(t); }
+
+      const grid = document.getElementById("productGrid");
+      if (all.length === 0) {
+        grid.innerHTML = `<div class="empty-state"><span class="emoji">📭</span><h3>Ürün bulunamadı</h3><p>Filtreleri değiştirin ya da <a href="sell.html">ilk ilanı siz verin!</a></p></div>`;
+        return;
+      }
+
+      const favorites = getFavorites();
+      grid.innerHTML = "";
+      all.forEach((p, i) => {
+        const isFav = favorites.includes(p.name);
+        const safeName = p.name.replace(/'/g, "\\'");
+        const imgBlock = p.img
+          ? `<img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'">`
+          : (p.emoji || "📦");
+        const deleteBtn = !p.isStatic
+          ? `<button class="btn-del" onclick="deleteProduct(${p.id})">🗑</button>`
+          : "";
+        const meta = p.isStatic
+          ? `<div class="pcard-meta">🏫 Sabit ilan</div>`
+          : `<div class="pcard-meta">📅 ${p.date||""} · Kullanıcı ilanı</div>`;
+
+        const card = document.createElement("div");
+        card.className = `pcard ${p.isSold ? 'sold' : ''}`;
+        card.style.animationDelay = (i * 0.04) + "s";
+        const soldOverlay = p.isSold ? `<span class="sold-badge">Satıldı</span>` : "";
+        card.innerHTML = `
+          <div class="pcard-img-wrap">${soldOverlay}${imgBlock}</div>
+          <button class="fav-btn ${isFav?'active':''}" onclick="toggleFav('${safeName}', this)">${isFav?'♥':'♡'}</button>
+          <div class="pcard-body">
+            <div class="pcard-cat">${p.cat}</div>
+            <div class="pcard-name">${p.name}</div>
+            <div class="pcard-desc">${p.desc||""}</div>
+            ${meta}
+            <div class="pcard-footer">
+              <div class="pcard-price">${Number(p.price).toLocaleString("tr-TR")} TL</div>
+              <div class="pcard-actions">
+                <a href="product-detail.html?id=${p.id}" class="btn-detail">Detay</a>
+                ${deleteBtn}
+              </div>
+            </div>
+          </div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    // init category from URL
+    if (activeCat) {
+      document.querySelectorAll(".cat-option").forEach(btn => {
+        if (btn.textContent.includes(activeCat)) { btn.classList.add("active"); document.querySelector(".cat-option:first-child").classList.remove("active"); }
+      });
+    }
+
+    document.getElementById("search").addEventListener("input", render);
+    document.getElementById("sort").addEventListener("change", render);
+
+    render();
+  </script>
+</body>
+
+</html>

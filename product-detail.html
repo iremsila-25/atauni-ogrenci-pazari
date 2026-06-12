@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ürün Detayı – ATAÜNİ Pazarı</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="js/app.js"></script>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <a href="index.html" class="nav-logo">ATAÜNİ<span class="dot">·</span>PAZAR</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Ana Sayfa</a></li>
+      <li><a href="products.html">Ürünler</a></li>
+      <li><a href="sell.html">İlan Ver</a></li>
+      <li><a href="cart.html">Sepet</a></li>
+      <li><a href="favorites.html">Favoriler</a></li>
+      <li><a href="messages.html">Mesajlar</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button id="themeToggle" class="nav-icon-btn" onclick="toggleTheme()" title="Tema Değiştir">🌙</button>
+      <a href="favorites.html" class="nav-icon-btn">♥</a>
+      <a href="cart.html" class="nav-icon-btn">🛒</a>
+      <a href="sell.html" class="btn-nav-primary">+ İlan Ver</a>
+      <a href="profile.html" class="nav-icon-btn">👤</a>
+    </div>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Ana Sayfa</a>
+  <a href="products.html">📦 Ürünler</a>
+  <a href="sell.html">➕ İlan Ver</a>
+  <a href="cart.html">🛒 Sepet</a>
+  <a href="favorites.html">♥ Favoriler</a>
+  <a href="messages.html">💬 Mesajlar</a>
+  <a href="profile.html">👤 Profil</a>
+  <a href="login.html">🔑 Giriş Yap</a>
+</div>
+
+<div id="pageContent"></div>
+<div id="qaContainer"></div>
+<div class="toast" id="toast">✅ Ürün sepete eklendi!</div>
+
+<footer>
+  <p>© 2026 <strong>ATAÜNİ Öğrenci Pazarı</strong> · Atatürk Üniversitesi</p>
+</footer>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const urunKey = params.get("urun");
+const urunId  = params.get("id");
+let product = getProductByIdOrKey(urunId || urunKey);
+
+const content = document.getElementById("pageContent");
+
+if (!product) {
+  content.innerHTML = `<div class="not-found-wrap"><span class="emoji">🔍</span><h2>Ürün Bulunamadı</h2><p style="margin-bottom:1.5rem;">Aradığınız ürün mevcut değil veya silinmiş olabilir.</p><a href="products.html">← Ürünlere Dön</a></div>`;
+} else {
+  const icon = CAT_ICONS[product.cat] || "📦";
+  const imgBlock = product.image
+    ? `<img src="${product.image}" alt="${product.name}" onerror="this.parentElement.innerHTML='${icon}'">`
+    : icon;
+  
+  const ownerEmail = product.ownerEmail || "pazar@atauni.edu.tr";
+  const ownerName = product.ownerName || "ATAÜNİ Pazarı";
+  const cartBtnHtml = product.isSold
+    ? `<button class="btn-cart sold-btn" disabled>Satıldı 🔒</button>`
+    : `<button class="btn-cart" onclick="addToCart()">🛒 Sepete Ekle</button>`;
+
+  content.innerHTML = `
+    <div class="breadcrumb-bar">
+      <div class="breadcrumb">
+        <a href="index.html">Ana Sayfa</a>
+        <span class="sep">›</span>
+        <a href="products.html">Ürünler</a>
+        <span class="sep">›</span>
+        <a href="products.html?cat=${product.cat}">${product.cat}</a>
+        <span class="sep">›</span>
+        <span class="current">${product.name}</span>
+      </div>
+    </div>
+
+    <div class="detail-wrap">
+      <div class="img-side">
+        <div class="main-img">${imgBlock}</div>
+      </div>
+      <div class="info-side">
+        <div class="detail-cat">${icon} ${product.cat}</div>
+        <div class="detail-name">${product.name}</div>
+        <div class="detail-price">${Number(product.price).toLocaleString("tr-TR")} TL</div>
+        <div class="detail-price-sub">Pazarlık payı olabilir</div>
+
+        <div class="detail-divider"></div>
+
+        <div class="detail-desc">${product.desc || "Açıklama bulunmuyor."}</div>
+
+        <div class="detail-meta-row"><span class="ico">👤</span> Satıcı: <a href="profile.html?email=${ownerEmail}" style="font-weight: 700; color: var(--orange); text-decoration: none;">${ownerName} (${ownerEmail})</a></div>
+        <div class="detail-meta-row"><span class="ico">📋</span> ${product.meta || ""}</div>
+        <div class="detail-meta-row"><span class="ico">🚚</span> Teslim: Kampüs içi buluşma</div>
+        <div class="detail-meta-row"><span class="ico">💬</span> Satıcıyla mesajlaşarak anlaşın</div>
+
+        <div class="action-btns">
+          ${cartBtnHtml}
+          <a href="messages.html" class="btn-message">💬 Satıcıya Mesaj Gönder</a>
+          <button class="btn-back" onclick="history.back()">← Geri Dön</button>
+        </div>
+      </div>
+    </div>`;
+    
+  renderQA();
+}
+
+function addToCart() {
+  if (product) {
+    addToCartGlobal(product);
+  }
+}
+
+function renderQA() {
+  const currentUser = getCurrentUser();
+  const ownerEmail = product.ownerEmail || "pazar@atauni.edu.tr";
+  const comments = getProductComments(product.id);
+  
+  let commentsHtml = "";
+  if (comments.length === 0) {
+    commentsHtml = `<p style="color:var(--muted); font-size:14px; text-align:center; padding:1.5rem 0;">Bu ürün için henüz soru sorulmamış.</p>`;
+  } else {
+    comments.forEach(c => {
+      let answerBox = "";
+      if (c.answer) {
+        answerBox = `
+          <div class="qa-answer-box">
+            <div class="qa-answer-header">📣 Satıcı Cevabı:</div>
+            <div class="qa-answer-text">${c.answer}</div>
+          </div>`;
+      } else if (currentUser && currentUser.email === ownerEmail) {
+        answerBox = `
+          <div class="qa-form mt-2" style="margin-left: 20px;">
+            <textarea id="answerInput-${c.id}" placeholder="Cevabınızı yazın..." rows="2" style="font-size: 13px;"></textarea>
+            <button class="btn-qa-submit" onclick="submitAnswer(${c.id})" style="padding: 6px 14px; font-size: 12px; margin-top: 4px;">Cevapla</button>
+          </div>`;
+      }
+      
+      commentsHtml += `
+        <div class="qa-comment-box">
+          <div class="qa-comment-header">
+            <span class="qa-comment-user">${c.userName} (${c.userEmail})</span>
+            <span class="qa-comment-date">${c.date}</span>
+          </div>
+          <div class="qa-comment-text">${c.text}</div>
+          ${answerBox}
+        </div>`;
+    });
+  }
+
+  let askFormHtml = "";
+  if (currentUser) {
+    askFormHtml = `
+      <div class="qa-form" style="border-top: 1.5px solid var(--border); padding-top: 1.5rem; margin-top: 1.5rem;">
+        <h4 style="font-size:15px; font-weight:700; color:var(--navy); margin-bottom:10px;">Satıcıya Soru Sor</h4>
+        <textarea id="questionInput" placeholder="Sorunuzu buraya yazın..." rows="3"></textarea>
+        <button class="btn-qa-submit" onclick="submitQuestion()">Soru Sor</button>
+      </div>`;
+  } else {
+    askFormHtml = `<p style="color:var(--muted); font-size:13px; margin-top:1.5rem; text-align:center;">Soru sormak için lütfen <a href="login.html" style="color:var(--orange); font-weight:700; text-decoration:none;">giriş yapın</a>.</p>`;
+  }
+
+  const qaContainer = document.getElementById("qaContainer");
+  if (qaContainer) {
+    qaContainer.innerHTML = `
+      <div class="qa-section" style="max-width: 1200px; margin: 2rem auto; padding: 2rem 1.5rem;">
+        <h3 style="font-size:18px; font-weight:800; color:var(--navy); margin-bottom:1rem; display:flex; align-items:center; gap:8px;">
+          <span>❓</span> Soru & Cevap Bölümü
+        </h3>
+        <div class="qa-list">${commentsHtml}</div>
+        ${askFormHtml}
+      </div>`;
+  }
+}
+
+function submitQuestion() {
+  const text = document.getElementById("questionInput").value.trim();
+  if (!text) {
+    showToast("Lütfen sorunuzu yazın.", "error");
+    return;
+  }
+  const currentUser = getCurrentUser();
+  if (!currentUser) return;
+  addProductComment(product.id, text, currentUser.email, currentUser.name);
+  renderQA();
+}
+
+function submitAnswer(commentId) {
+  const text = document.getElementById(`answerInput-${commentId}`).value.trim();
+  if (!text) {
+    showToast("Lütfen cevabınızı yazın.", "error");
+    return;
+  }
+  answerProductComment(product.id, commentId, text);
+  renderQA();
+}
+</script>
+</body>
+</html>

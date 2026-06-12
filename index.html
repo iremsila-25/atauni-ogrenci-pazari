@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATAÜNİ Öğrenci Pazarı</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="js/app.js"></script>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="topnav-inner">
+    <a href="index.html" class="nav-logo">ATAÜNİ<span class="dot">·</span>PAZAR</a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Ana Sayfa</a></li>
+      <li><a href="products.html">Ürünler</a></li>
+      <li><a href="sell.html">İlan Ver</a></li>
+      <li><a href="cart.html">Sepet</a></li>
+      <li><a href="favorites.html">Favoriler</a></li>
+      <li><a href="messages.html">Mesajlar</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button id="themeToggle" class="nav-icon-btn" onclick="toggleTheme()" title="Tema Değiştir">🌙</button>
+      <a href="favorites.html" class="nav-icon-btn" title="Favoriler">♥</a>
+      <a href="cart.html" class="nav-icon-btn" title="Sepet" style="position:relative;">🛒<span id="cartBadge" style="position:absolute;top:2px;right:2px;background:var(--orange);color:white;font-size:9px;font-weight:700;width:16px;height:16px;border-radius:50%;display:none;align-items:center;justify-content:center;"></span></a>
+      <a href="sell.html" class="btn-nav-primary">+ İlan Ver</a>
+      <a href="profile.html" class="nav-icon-btn" title="Profil">👤</a>
+    </div>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Ana Sayfa</a>
+  <a href="products.html">📦 Ürünler</a>
+  <a href="sell.html">➕ İlan Ver</a>
+  <a href="cart.html">🛒 Sepet</a>
+  <a href="favorites.html">♥ Favoriler</a>
+  <a href="messages.html">💬 Mesajlar</a>
+  <a href="profile.html">👤 Profil</a>
+  <a href="login.html">🔑 Giriş Yap</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">🎓 Atatürk Üniversitesi Öğrenci Pazarı</div>
+  <h1>Öğrenciden Öğrenciye<br><span>Güvenli Alışveriş</span></h1>
+  <p>Kitap, elektronik, kırtasiye ve daha fazlasını kampüste hızlı ve güvenli al ya da sat.</p>
+
+  <div class="hero-search">
+    <input type="text" id="heroSearch" placeholder="Ürün, kategori veya fiyat ara..." onkeydown="if(event.key==='Enter')doSearch()">
+    <button onclick="doSearch()">🔍</button>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <strong id="stat-products">4</strong>
+      Aktif Ürün
+    </div>
+    <div class="hero-stat">
+      <strong>🎓</strong>
+      Sadece Öğrenciler
+    </div>
+    <div class="hero-stat">
+      <strong>%100</strong>
+      Ücretsiz
+    </div>
+  </div>
+</section>
+
+<!-- KATEGORİLER -->
+<div class="section" style="padding-bottom: 0;">
+  <div class="products-header">
+    <div class="section-title" style="margin-bottom:0;">Kategoriler</div>
+  </div>
+  <div class="cats-grid">
+    <a href="products.html?cat=Kitap" class="cat-chip"><span class="icon">📚</span><span class="label">Kitap</span></a>
+    <a href="products.html?cat=Elektronik" class="cat-chip"><span class="icon">💻</span><span class="label">Elektronik</span></a>
+    <a href="products.html?cat=Mobilya" class="cat-chip"><span class="icon">🪑</span><span class="label">Mobilya</span></a>
+    <a href="products.html?cat=Kırtasiye" class="cat-chip"><span class="icon">✏️</span><span class="label">Kırtasiye</span></a>
+    <a href="products.html?cat=Giyim" class="cat-chip"><span class="icon">👕</span><span class="label">Giyim</span></a>
+    <a href="products.html?cat=Diğer" class="cat-chip"><span class="icon">📦</span><span class="label">Diğer</span></a>
+  </div>
+</div>
+
+<!-- ÖNE ÇIKAN ÜRÜNLER -->
+<div class="section">
+  <div class="products-header">
+    <div class="section-title" style="margin-bottom:0;">Öne Çıkan <span>Ürünler</span></div>
+    <a href="products.html" class="see-all">Tümünü gör →</a>
+  </div>
+
+  <div class="products-grid" id="featuredGrid">
+    <!-- JS ile doldurulur -->
+  </div>
+</div>
+
+<!-- PROMO BANNER -->
+<div style="padding: 0 1.5rem; max-width: 1200px; margin: 0 auto 1rem;">
+  <div class="promo-banner">
+    <div class="promo-text">
+      <h2>Hemen İlan Ver, Hızlı Sat!</h2>
+      <p>Kullanmadığın eşyaları dakikalar içinde ilanını oluştur ve kampüste sat.</p>
+    </div>
+    <a href="sell.html" class="btn-promo">İlan Ver →</a>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 <strong>ATAÜNİ Öğrenci Pazarı</strong> · Atatürk Üniversitesi</p>
+</footer>
+
+<script>
+// Sayaç animasyonu
+function animateCounter(el, target, duration) {
+  let start = 0;
+  const step = Math.ceil(target / (duration / 50));
+  const timer = setInterval(() => {
+    start = Math.min(start + step, target);
+    el.textContent = start;
+    if (start >= target) clearInterval(timer);
+  }, 50);
+}
+
+function renderFeatured() {
+  const all = getProducts().slice(0, 8);
+  const grid = document.getElementById("featuredGrid");
+  const favorites = getFavorites();
+
+  // İstatistik güncelle
+  document.getElementById("stat-products").textContent = all.length;
+
+  grid.innerHTML = all.map(p => {
+    const isFav = favorites.includes(p.name);
+    const imgContent = p.img
+      ? `<img src="${p.img}" alt="${p.name}" onerror="this.parentElement.innerHTML='${p.emoji||'📦'}';" style="width:100%;height:100%;object-fit:contain;padding:8px;">`
+      : (p.emoji || "📦");
+    const soldOverlay = p.isSold ? `<span class="sold-badge">Satıldı</span>` : "";
+    return `
+      <div class="pcard ${p.isSold ? 'sold' : ''}">
+        <div class="pcard-img">${soldOverlay}${imgContent}</div>
+        <button class="fav-btn ${isFav?'active':''}" onclick="toggleFav('${p.name.replace(/'/g,"\\'")}', this)" title="${isFav?'Favorilerden çıkar':'Favorilere ekle'}">${isFav?'♥':'♡'}</button>
+        <div class="pcard-body">
+          <div class="pcard-cat">${p.cat}</div>
+          <div class="pcard-name">${p.name}</div>
+          <div class="pcard-desc">${p.desc||''}</div>
+          <div class="pcard-footer">
+            <div class="pcard-price">${Number(p.price).toLocaleString('tr-TR')} TL</div>
+            <a href="product-detail.html?id=${p.id}" class="btn-detail">Detay</a>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function doSearch() {
+  const q = document.getElementById("heroSearch").value.trim();
+  if (q) window.location.href = `products.html?search=${encodeURIComponent(q)}`;
+}
+
+// İstatistik animasyonunu tetikle
+setTimeout(() => {
+  const statEl = document.getElementById("stat-products");
+  if (statEl) {
+    const val = parseInt(statEl.textContent) || 0;
+    animateCounter(statEl, val, 600);
+  }
+}, 300);
+
+// Sayfa yüklendiğinde öne çıkanları getir
+renderFeatured();
+</script>
+
+</body>
+</html>

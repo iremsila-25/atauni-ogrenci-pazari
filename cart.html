@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sepetim – ATAÜNİ Pazarı</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="js/app.js"></script>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <a href="index.html" class="nav-logo">ATAÜNİ<span class="dot">·</span>PAZAR</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Ana Sayfa</a></li>
+      <li><a href="products.html">Ürünler</a></li>
+      <li><a href="sell.html">İlan Ver</a></li>
+      <li><a href="cart.html" class="active">Sepet</a></li>
+      <li><a href="favorites.html">Favoriler</a></li>
+      <li><a href="messages.html">Mesajlar</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button id="themeToggle" class="nav-icon-btn" onclick="toggleTheme()" title="Tema Değiştir">🌙</button>
+      <a href="favorites.html" class="nav-icon-btn">♥</a>
+      <a href="sell.html" class="btn-nav-primary">+ İlan Ver</a>
+      <a href="profile.html" class="nav-icon-btn">👤</a>
+    </div>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Ana Sayfa</a>
+  <a href="products.html">📦 Ürünler</a>
+  <a href="sell.html">➕ İlan Ver</a>
+  <a href="cart.html">🛒 Sepet</a>
+  <a href="favorites.html">♥ Favoriler</a>
+  <a href="messages.html">💬 Mesajlar</a>
+  <a href="profile.html">👤 Profil</a>
+  <a href="login.html">🔑 Giriş Yap</a>
+</div>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <h1>🛒 Sepetim</h1>
+    <p id="headerSub">Yükleniyor...</p>
+  </div>
+</div>
+
+<div id="mainContent"></div>
+
+<footer>
+  <p>© 2026 <strong>ATAÜNİ Öğrenci Pazarı</strong> · Atatürk Üniversitesi</p>
+</footer>
+
+<script>
+let cart = getCart();
+const save = () => {
+  saveCart(cart);
+  updateCartBadge();
+};
+
+const changeQty = (name, delta) => {
+  const item = cart.find(i => i.name === name);
+  if (!item) return;
+  item.quantity += delta;
+  if (item.quantity <= 0) cart = cart.filter(i => i.name !== name);
+  save(); render();
+};
+const removeItem = (name) => { 
+  cart = cart.filter(i => i.name !== name); 
+  save(); render(); 
+  showToast("🗑️ Ürün sepetten kaldırıldı.", "error");
+};
+const clearCart = () => { if (!confirm("Sepeti temizlemek istediğinize emin misiniz?")) return; cart = []; save(); render(); };
+const checkout = () => { 
+  if (!confirm("Siparişi tamamlamak istiyor musunuz?")) return;
+  showToast("🎉 Siparişiniz alındı! Teşekkürler."); 
+  cart = []; save(); 
+  setTimeout(() => render(), 2000);
+};
+
+function render() {
+  const mc = document.getElementById("mainContent");
+  const totalQty = cart.reduce((s, i) => s + i.quantity, 0);
+  const totalPrice = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+
+  document.getElementById("headerSub").textContent = cart.length === 0
+    ? "Sepetiniz boş"
+    : `${totalQty} ürün · ${totalPrice.toLocaleString("tr-TR")} TL`;
+
+  if (cart.length === 0) {
+    mc.innerHTML = `<div class="empty-wrap"><span class="emoji">🛒</span><h2>Sepetiniz Boş</h2><p>Henüz sepete ürün eklemediniz.</p><a href="products.html" class="btn-browse">Ürünlere Göz At</a></div>`;
+    return;
+  }
+
+  const itemsHtml = cart.map(item => {
+    const sub = item.price * item.quantity;
+    const sn = item.name.replace(/'/g, "\\'");
+    const imgBlock = item.image
+      ? `<img src="${item.image}" alt="${item.name}" onerror="this.style.display='none'">`
+      : '📦';
+    return `
+      <div class="cart-item">
+        <div class="cart-thumb">${imgBlock}</div>
+        <div class="cart-info">
+          <div class="name">${item.name}</div>
+          <div class="unit-price">Birim fiyat: ${item.price.toLocaleString("tr-TR")} TL</div>
+          <div class="subtotal">${sub.toLocaleString("tr-TR")} TL</div>
+          <div class="qty-row">
+            <button class="qty-btn" onclick="changeQty('${sn}', -1)">−</button>
+            <span class="qty-num">${item.quantity}</span>
+            <button class="qty-btn" onclick="changeQty('${sn}', 1)">+</button>
+            <button class="btn-remove" onclick="removeItem('${sn}')">🗑 Kaldır</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  mc.innerHTML = `
+    <div class="page-body">
+      <div>
+        ${itemsHtml}
+      </div>
+      <aside>
+        <div class="summary-card">
+          <h3>Sipariş Özeti</h3>
+          <div class="summary-row"><span>Ürün sayısı</span><span class="val">${totalQty} adet</span></div>
+          <div class="summary-row"><span>Ara toplam</span><span class="val">${totalPrice.toLocaleString("tr-TR")} TL</span></div>
+          <div class="summary-row"><span>Kargo</span><span class="summary-shipping">Ücretsiz 🎁</span></div>
+          <div class="summary-divider"></div>
+          <div class="summary-total">
+            <span class="label">Toplam</span>
+            <span class="amount">${totalPrice.toLocaleString("tr-TR")} TL</span>
+          </div>
+          <button class="btn-checkout" onclick="checkout()">✅ Siparişi Tamamla</button>
+          <button class="btn-clear" onclick="clearCart()">Sepeti Temizle</button>
+          <div class="secure-note">🔒 Güvenli ödeme</div>
+        </div>
+      </aside>
+    </div>`;
+}
+
+render();
+</script>
+</body>
+</html>

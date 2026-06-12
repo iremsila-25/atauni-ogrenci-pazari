@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>İlan Ver – ATAÜNİ Pazarı</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="js/app.js"></script>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <a href="index.html" class="nav-logo">ATAÜNİ<span class="dot">·</span>PAZAR</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Ana Sayfa</a></li>
+      <li><a href="products.html">Ürünler</a></li>
+      <li><a href="sell.html" class="active">İlan Ver</a></li>
+      <li><a href="cart.html">Sepet</a></li>
+      <li><a href="favorites.html">Favoriler</a></li>
+      <li><a href="messages.html">Mesajlar</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button id="themeToggle" class="nav-icon-btn" onclick="toggleTheme()" title="Tema Değiştir">🌙</button>
+      <a href="favorites.html" class="nav-icon-btn">♥</a>
+      <a href="cart.html" class="nav-icon-btn">🛒</a>
+      <a href="profile.html" class="nav-icon-btn">👤</a>
+    </div>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Ana Sayfa</a>
+  <a href="products.html">📦 Ürünler</a>
+  <a href="sell.html">➕ İlan Ver</a>
+  <a href="cart.html">🛒 Sepet</a>
+  <a href="favorites.html">♥ Favoriler</a>
+  <a href="messages.html">💬 Mesajlar</a>
+  <a href="profile.html">👤 Profil</a>
+</div>
+
+<div class="page-wrapper">
+  
+  <h1 class="page-title">✍️ Yeni İlan Ver</h1>
+  <p class="page-sub">Ürününüzü dakikalar içinde yayınlayın ve kampüste satın.</p>
+
+  <div class="steps">
+    <div class="step active"><div class="step-num">1</div><div class="step-label">Ürün Bilgileri</div></div>
+    <div class="step-line"></div>
+    <div class="step active"><div class="step-num">2</div><div class="step-label">Kategori</div></div>
+    <div class="step-line"></div>
+    <div class="step active"><div class="step-num">3</div><div class="step-label">Fiyat & Fotoğraf</div></div>
+  </div>
+
+  <div class="success-card" id="successCard">
+    <span class="success-icon">🎉</span>
+    <h3>İlanınız Yayınlandı!</h3>
+    <p>Ürününüz başarıyla eklendi. Diğer öğrenciler artık görebilir.</p>
+    <div class="success-actions">
+      <a href="products.html" class="btn btn-outline-secondary">Ürünleri Gör</a>
+      <button class="btn btn-warning text-white fw-bold" onclick="location.reload()">Yeni İlan Ver</button>
+    </div>
+  </div>
+
+  <form id="sellForm" onsubmit="event.preventDefault(); submitAd();">
+    
+    <div class="form-card">
+      <h3>📋 Ürün Bilgileri</h3>
+      <div class="mb-3">
+        <label class="form-label fw-bold text-navy small">Ürün Adı <span class="text-danger">*</span></label>
+        <input type="text" id="p-name" class="form-control py-2" placeholder="Örn: Java Programlama Kitabı" required>
+        <div class="invalid-feedback" id="e-name">Lütfen bir ürün adı girin.</div>
+      </div>
+      <div class="mb-3">
+        <div class="d-flex justify-content-between">
+          <label class="form-label fw-bold text-navy small">Açıklama <span class="text-danger">*</span></label>
+          <small class="text-muted" id="charCount">0/300</small>
+        </div>
+        <textarea id="p-desc" class="form-control" rows="4" placeholder="Ürünün durumu, özellikleri ve nereden teslim edebileceğiniz..." required onkeyup="document.getElementById('charCount').textContent = this.value.length + '/300'"></textarea>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>🏷️ Kategori</h3>
+      <div class="cat-cards" id="catContainer">
+        <div class="cat-card-item" onclick="selectCat('Kitap', this)"><span class="emoji">📚</span><div class="name">Kitap</div></div>
+        <div class="cat-card-item" onclick="selectCat('Elektronik', this)"><span class="emoji">💻</span><div class="name">Elektronik</div></div>
+        <div class="cat-card-item" onclick="selectCat('Mobilya', this)"><span class="emoji">🪑</span><div class="name">Mobilya</div></div>
+        <div class="cat-card-item" onclick="selectCat('Kırtasiye', this)"><span class="emoji">✏️</span><div class="name">Kırtasiye</div></div>
+        <div class="cat-card-item" onclick="selectCat('Giyim', this)"><span class="emoji">👕</span><div class="name">Giyim</div></div>
+        <div class="cat-card-item" onclick="selectCat('Diğer', this)"><span class="emoji">📦</span><div class="name">Diğer</div></div>
+      </div>
+      <input type="hidden" id="p-cat" required>
+      <div class="text-danger small mt-2" id="e-cat" style="display:none;">Lütfen bir kategori seçin.</div>
+    </div>
+
+    <div class="form-card">
+      <h3>💰 Fiyat & Fotoğraf</h3>
+      <div class="mb-2">
+        <label class="form-label fw-bold text-navy small">Fotoğraf <span class="text-muted fw-normal">(Opsiyonel)</span></label>
+        
+        <label class="form-label fw-bold text-navy small">Fiyat (TL) <span class="text-danger">*</span></label>
+        <input type="number" id="p-price" class="form-control py-2" placeholder="0" min="0" required>
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+          <span class="upload-icon">📸</span>
+          <p><strong>Tıklayın</strong> veya fotoğraf seçin</p>
+          <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="previewImage(event)">
+        </div>
+        <div class="preview-grid" id="imagePreviewContainer"></div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-publish">✅ İlanı Yayınla</button>
+  </form>
+
+</div>
+
+<footer>
+  <p>© 2026 <strong>ATAÜNİ Öğrenci Pazarı</strong> · Atatürk Üniversitesi</p>
+</footer>
+
+<script>
+// Kullanıcı Giriş Kontrolü
+const user = getCurrentUser();
+if (!user) {
+  alert("İlan vermek için giriş yapmalısınız!");
+  window.location.href = "login.html";
+}
+
+let selectedCategory = "";
+
+function selectCat(catName, el) {
+  selectedCategory = catName;
+  document.getElementById("p-cat").value = catName;
+  document.querySelectorAll(".cat-card-item").forEach(c => c.classList.remove("selected"));
+  el.classList.add("selected");
+  document.getElementById("e-cat").style.display = "none";
+}
+
+let uploadedImageBase64 = ""; // Yüklenen resmi hafızada tutmak için
+
+// Fotoğraf seçildiğinde önizleme gösteren fonksiyon (DOM Manipülasyonu)
+function previewImage(event) {
+  const file = event.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      uploadedImageBase64 = e.target.result;
+      const container = document.getElementById("imagePreviewContainer");
+      container.innerHTML = `
+        <div class="preview-item" style="position: relative; display: inline-block;">
+          <img src="${uploadedImageBase64}" alt="Önizleme" style="width: 88px; height: 88px; object-fit: cover; border-radius: 10px; border: 1.5px solid #e8eaf2;">
+          <button type="button" class="remove" onclick="removeImage()" style="position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; background: #ef4444; color: white; border: none; border-radius: 50%; font-size: 12px; cursor: pointer;">✕</button>
+        </div>
+      `;
+      // Yükleme butonunu gizle
+      document.getElementById("uploadZone").style.display = "none";
+    }
+    reader.readAsDataURL(file);
+  }
+}
+
+// Fotoğrafı silme fonksiyonu
+function removeImage() {
+  uploadedImageBase64 = "";
+  document.getElementById("imagePreviewContainer").innerHTML = "";
+  document.getElementById("uploadZone").style.display = "block";
+  document.getElementById("fileInput").value = "";
+}
+
+function submitAd() {
+  if (!selectedCategory) {
+    document.getElementById("e-cat").style.display = "block";
+    return;
+  }
+
+  const name = document.getElementById("p-name").value;
+  const desc = document.getElementById("p-desc").value;
+  const price = document.getElementById("p-price").value;
+
+  const newProduct = {
+    id: Date.now(),
+    name: name,
+    cat: selectedCategory,
+    price: Number(price),
+    desc: desc,
+    ownerEmail: user.email,
+    ownerName: user.name,
+    date: new Date().toLocaleDateString("tr-TR"),
+    img: uploadedImageBase64 || null, // EĞER FOTOĞRAF YÜKLENDİYSE BUNU KULLAN
+    emoji: uploadedImageBase64 ? null : "📦" // FOTOĞRAF YOKSA KUTU EMOJİSİ GÖSTER 
+  };
+
+  const products = JSON.parse(localStorage.getItem("products") || "[]");
+  products.unshift(newProduct);
+  localStorage.setItem("products", JSON.stringify(products));
+
+  document.getElementById("sellForm").style.display = "none";
+  document.getElementById("successCard").classList.add("show");
+  showToast("🎉 İlan başarıyla eklendi!");
+}
+</script>
+</body>
+</html>

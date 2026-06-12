@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profilim – ATAÜNİ Pazarı</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="js/app.js"></script>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <a href="index.html" class="nav-logo">ATAÜNİ<span class="dot">·</span>PAZAR</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Ana Sayfa</a></li>
+      <li><a href="products.html">Ürünler</a></li>
+      <li><a href="sell.html">İlan Ver</a></li>
+      <li><a href="cart.html">Sepet</a></li>
+      <li><a href="favorites.html">Favoriler</a></li>
+      <li><a href="messages.html">Mesajlar</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button id="themeToggle" class="nav-icon-btn" onclick="toggleTheme()" title="Tema Değiştir">🌙</button>
+      <a href="favorites.html" class="nav-icon-btn">♥</a>
+      <a href="cart.html" class="nav-icon-btn">🛒</a>
+      <a href="sell.html" class="btn-nav-primary">+ İlan Ver</a>
+      <a href="profile.html" class="nav-icon-btn active">👤</a>
+    </div>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Ana Sayfa</a>
+  <a href="products.html">📦 Ürünler</a>
+  <a href="sell.html">➕ İlan Ver</a>
+  <a href="cart.html">🛒 Sepet</a>
+  <a href="favorites.html">♥ Favoriler</a>
+  <a href="messages.html">💬 Mesajlar</a>
+  <a href="profile.html">👤 Profil</a>
+  <a href="login.html">🔑 Giriş Yap</a>
+</div>
+
+<!-- GİRİŞ YAPILMAMIŞSA -->
+<div id="not-logged-view" style="display:none;">
+  <div class="not-logged">
+    <span>🔒</span>
+    <p>Profilinizi görüntülemek için giriş yapmanız gerekiyor.<br><br>
+    <a href="login.html">Giriş Yap / Kayıt Ol</a></p>
+  </div>
+</div>
+
+<!-- PROFİL -->
+<div id="profile-view" style="display:none;">
+  <div class="profile-header">
+    <div class="avatar-circle" id="avatar-initials">?</div>
+    <h2 id="header-name">—</h2>
+    <p id="header-email">—</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="num" id="stat-listings">0</div><div class="lbl">İlanlar</div></div>
+    <div class="stat-card"><div class="num" id="stat-favs">0</div><div class="lbl">Favori</div></div>
+    <div class="stat-card"><div class="num" id="stat-cart">0</div><div class="lbl">Sepet</div></div>
+  </div>
+
+  <div class="profile-body">
+
+    <div class="section-card">
+      <h5 id="profilePageTitle">👤 Hesap Bilgilerim</h5>
+      <div class="info-row"><span class="lbl">Ad Soyad</span><span class="val" id="info-name">—</span></div>
+      <div class="info-row"><span class="lbl">E-posta</span><span class="val" id="info-email">—</span></div>
+      <div class="info-row"><span class="lbl">Üyelik Tarihi</span><span class="val" id="info-date">—</span></div>
+    </div>
+
+    <div class="section-card" id="update-info-section">
+      <h5>✏️ Bilgileri Güncelle</h5>
+      <div class="field"><label>Ad Soyad</label><input type="text" id="edit-name" placeholder="Adınız Soyadınız"></div>
+      <div class="field"><label>Yeni Şifre <span style="color:var(--muted);font-weight:400;">(boş bırakırsan değişmez)</span></label><input type="password" id="edit-pass" placeholder="••••••••"></div>
+      <button class="btn-save" onclick="saveProfile()">💾 Kaydet</button>
+    </div>
+
+    <div class="section-card">
+      <h5 id="myListingsTitle">🛒 İlanlarım</h5>
+      <div id="my-listings-list"></div>
+    </div>
+    
+    <div id="reviewsContainer"></div>
+
+    <div class="section-card" id="account-actions-section">
+      <h5>⚙️ Hesap İşlemleri</h5>
+      <button class="btn-logout" onclick="doLogout()">🚪 Çıkış Yap</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- DÜZENLEME MODALI -->
+<div class="modal-backdrop" id="editModalBackdrop">
+  <div class="modal-custom">
+    <div class="modal-header">
+      <h3>✏️ İlanı Düzenle</h3>
+      <button class="modal-close" onclick="closeEditModal()">×</button>
+    </div>
+    <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+      <input type="hidden" id="edit-prod-id">
+      <div class="field">
+        <label style="font-weight:700; font-size:13px; color:var(--text); margin-bottom:4px; display:block;">İlan Başlığı</label>
+        <input type="text" id="edit-prod-name" class="form-control" placeholder="Ürün adı">
+      </div>
+      <div class="field">
+        <label style="font-weight:700; font-size:13px; color:var(--text); margin-bottom:4px; display:block;">Fiyat (TL)</label>
+        <input type="number" id="edit-prod-price" class="form-control" placeholder="Fiyat">
+      </div>
+      <div class="field">
+        <label style="font-weight:700; font-size:13px; color:var(--text); margin-bottom:4px; display:block;">Kategori</label>
+        <select id="edit-prod-cat" class="form-select">
+          <option value="Kitap">Kitap</option>
+          <option value="Elektronik">Elektronik</option>
+          <option value="Mobilya">Mobilya</option>
+          <option value="Kırtasiye">Kırtasiye</option>
+          <option value="Giyim">Giyim</option>
+          <option value="Diğer">Diğer</option>
+        </select>
+      </div>
+      <div class="field">
+        <label style="font-weight:700; font-size:13px; color:var(--text); margin-bottom:4px; display:block;">Açıklama</label>
+        <textarea id="edit-prod-desc" class="form-control" rows="3" placeholder="Ürün açıklaması"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeEditModal()">Vazgeç</button>
+      <button class="btn-publish" style="width:auto; padding: 10px 20px;" onclick="saveListingChanges()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <p>© 2026 <strong>ATAÜNİ Öğrenci Pazarı</strong> · Atatürk Üniversitesi</p>
+</footer>
+
+<script>
+function renderPage() {
+  const params = new URLSearchParams(window.location.search);
+  const targetEmail = params.get("email");
+  const currentUser = getCurrentUser();
+  
+  const isOwnProfile = !targetEmail || (currentUser && currentUser.email.toLowerCase() === targetEmail.toLowerCase());
+  
+  if (!currentUser && isOwnProfile) {
+    document.getElementById("not-logged-view").style.display = "block";
+    document.getElementById("profile-view").style.display = "none";
+    return;
+  }
+  
+  document.getElementById("not-logged-view").style.display = "none";
+  document.getElementById("profile-view").style.display = "block";
+  
+  let profileUser = null;
+  if (isOwnProfile) {
+    profileUser = currentUser;
+  } else {
+    const users = JSON.parse(localStorage.getItem("users") || "[]");
+    profileUser = users.find(u => u.email.toLowerCase() === targetEmail.toLowerCase());
+    if (!profileUser) {
+      const allProducts = getProducts();
+      const prod = allProducts.find(p => p.ownerEmail && p.ownerEmail.toLowerCase() === targetEmail.toLowerCase());
+      if (prod) {
+        profileUser = { name: prod.ownerName, email: prod.ownerEmail, joined: "Kayıtlı Üye" };
+      } else {
+        profileUser = { name: "ATAÜNİ Satıcısı", email: targetEmail, joined: "Kayıtlı Üye" };
+      }
+    }
+  }
+
+  document.getElementById("avatar-initials").textContent = initials(profileUser.name);
+  document.getElementById("header-name").textContent = profileUser.name || "Kullanıcı";
+  document.getElementById("header-email").textContent = profileUser.email || "—";
+  
+  const updateSection = document.getElementById("update-info-section");
+  const actionSection = document.getElementById("account-actions-section");
+  const pageTitle = document.getElementById("profilePageTitle");
+  
+  if (isOwnProfile) {
+    if (updateSection) updateSection.style.display = "block";
+    if (actionSection) actionSection.style.display = "block";
+    if (pageTitle) pageTitle.textContent = "👤 Hesap Bilgilerim";
+    
+    document.getElementById("info-name").textContent  = profileUser.name  || "—";
+    document.getElementById("info-email").textContent = profileUser.email || "—";
+    document.getElementById("info-date").textContent  = profileUser.joined || new Date().toLocaleDateString("tr-TR");
+    document.getElementById("edit-name").value = profileUser.name || "";
+  } else {
+    if (updateSection) updateSection.style.display = "none";
+    if (actionSection) actionSection.style.display = "none";
+    if (pageTitle) pageTitle.textContent = "👤 Satıcı Bilgileri";
+    
+    document.getElementById("info-name").textContent  = profileUser.name  || "—";
+    document.getElementById("info-email").textContent = profileUser.email || "—";
+    document.getElementById("info-date").textContent  = profileUser.joined || "—";
+  }
+
+  const allListings = getProducts();
+  const myListings  = allListings.filter(p => p.ownerEmail && p.ownerEmail.toLowerCase() === profileUser.email.toLowerCase());
+  const favs = getFavorites();
+  const cart = getCart();
+  const cartQty = cart.reduce((s, i) => s + (i.quantity || 1), 0);
+
+  document.getElementById("stat-listings").textContent = myListings.length;
+  document.getElementById("stat-favs").textContent     = isOwnProfile ? favs.length : "—";
+  document.getElementById("stat-cart").textContent     = isOwnProfile ? cartQty : "—";
+
+  const listEl = document.getElementById("my-listings-list");
+  const listingTitle = document.getElementById("myListingsTitle");
+  if (listingTitle) {
+    listingTitle.textContent = isOwnProfile ? "🛒 İlanlarım" : "🛍️ Satıcının İlanları";
+  }
+  
+  if (myListings.length === 0) {
+    listEl.innerHTML = isOwnProfile 
+      ? '<div class="empty-list">Henüz ilanınız yok. <a href="sell.html">İlan Ver →</a></div>'
+      : '<div class="empty-list">Satıcının aktif ilanı bulunmuyor.</div>';
+  } else {
+    listEl.innerHTML = "";
+    myListings.forEach(p => {
+      const icon = CAT_ICONS[p.cat] || "📦";
+      const div = document.createElement("div");
+      div.className = "listing-item";
+      
+      let actionButtons = "";
+      if (isOwnProfile) {
+        const soldBtn = p.isSold 
+          ? `<span style="font-size:12px; font-weight:700; color:#dc2626; padding: 4px 8px; background:#fee2e2; border-radius:6px; margin-right:8px;">Satıldı</span>`
+          : `<button class="btn-sold-mark" onclick="markAsSoldClick(${p.id})" style="margin-right:8px;">🤝 Satıldı</button>`;
+        const editBtn = p.isSold
+          ? ""
+          : `<button class="btn-edit-mark" onclick="openEditModal(${p.id}, '${p.name.replace(/'/g, "\\'")}', ${p.price}, '${p.cat}', '${p.desc.replace(/'/g, "\\'")}')" style="margin-right:8px;">✏️ Düzenle</button>`;
+        
+        actionButtons = `
+          <div style="display:flex; align-items:center;">
+            ${soldBtn}
+            ${editBtn}
+            <button class="btn-del" onclick="deleteListing(${p.id})">🗑 Sil</button>
+          </div>`;
+      } else {
+        actionButtons = `<a href="product-detail.html?id=${p.id}" class="btn-detail">Detay</a>`;
+      }
+      
+      div.innerHTML = `
+        <div class="listing-icon">${icon}</div>
+        <div class="listing-info">
+          <div class="name">${p.name}</div>
+          <div class="meta">${p.cat} · ${p.date || ""}</div>
+        </div>
+        <span class="listing-price">${Number(p.price).toLocaleString("tr-TR")} TL</span>
+        ${actionButtons}`;
+      listEl.appendChild(div);
+    });
+  }
+  
+  const reviewsContainer = document.getElementById("reviewsContainer");
+  if (reviewsContainer) {
+    reviewsContainer.innerHTML = renderReviews(profileUser.email, isOwnProfile, currentUser);
+  }
+}
+
+function renderReviews(email, isOwnProfile, currentUser) {
+  const reviews = getSellerReviews(email);
+  const reviewsCount = reviews.length;
+  
+  let avgRating = 0;
+  if (reviewsCount > 0) {
+    const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
+    avgRating = (sum / reviewsCount).toFixed(1);
+  }
+  
+  let starsHtml = "";
+  const fullStars = Math.round(avgRating);
+  for (let i = 1; i <= 5; i++) {
+    if (i <= fullStars) {
+      starsHtml += "⭐";
+    } else {
+      starsHtml += `<span class="stars-empty">⭐</span>`;
+    }
+  }
+  
+  let reviewsListHtml = "";
+  if (reviewsCount === 0) {
+    reviewsListHtml = `<p style="color:var(--muted); font-size:13px; text-align:center; padding:1rem 0;">Henüz değerlendirme yapılmamış.</p>`;
+  } else {
+    reviews.forEach(r => {
+      let itemStars = "";
+      for (let i = 1; i <= 5; i++) {
+        if (i <= r.rating) {
+          itemStars += "★";
+        } else {
+          itemStars += `<span class="stars-empty">★</span>`;
+        }
+      }
+      
+      reviewsListHtml += `
+        <div class="review-item">
+          <div class="review-header">
+            <span class="review-user">${r.reviewerName}</span>
+            <span class="review-date">${r.date}</span>
+          </div>
+          <div style="color: #fbbf24; margin: 4px 0;">${itemStars}</div>
+          <div class="review-comment">${r.comment}</div>
+        </div>`;
+    });
+  }
+  
+  let reviewFormHtml = "";
+  if (!isOwnProfile && currentUser) {
+    reviewFormHtml = `
+      <div class="review-form" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+        <h5 style="font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 8px;">Satıcıyı Değerlendir</h5>
+        <div class="rating-interactive" id="reviewRatingInput">
+          <span data-val="5" onclick="setInteractiveRating(5)">★</span>
+          <span data-val="4" onclick="setInteractiveRating(4)">★</span>
+          <span data-val="3" onclick="setInteractiveRating(3)">★</span>
+          <span data-val="2" onclick="setInteractiveRating(2)">★</span>
+          <span data-val="1" onclick="setInteractiveRating(1)">★</span>
+        </div>
+        <input type="hidden" id="selectedRating" value="5">
+        <div class="field" style="margin-top: 10px;">
+          <textarea id="reviewCommentInput" class="form-control" rows="3" placeholder="Satıcı hakkındaki deneyiminizi yazın..." style="font-size:13px; font-family:inherit;"></textarea>
+        </div>
+        <button class="btn-publish" style="width: auto; padding: 8px 16px; font-size: 13px; margin-top: 8px;" onclick="submitSellerReview('${email}')">Değerlendir</button>
+      </div>`;
+  } else if (!isOwnProfile && !currentUser) {
+    reviewFormHtml = `<p style="color:var(--muted); font-size:12px; margin-top:1rem; text-align:center;">Değerlendirme yapmak için lütfen <a href="login.html" style="color:var(--orange); font-weight:700; text-decoration:none;">giriş yapın</a>.</p>`;
+  }
+  
+  return `
+    <div class="section-card">
+      <h5>⭐ Satıcı Değerlendirmeleri</h5>
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:1rem;">
+        <div style="font-size: 32px; font-weight: 800; color: var(--navy);">${avgRating}</div>
+        <div>
+          <div class="stars">${starsHtml}</div>
+          <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">${reviewsCount} değerlendirme</div>
+        </div>
+      </div>
+      <div class="reviews-list">${reviewsListHtml}</div>
+      ${reviewFormHtml}
+    </div>`;
+}
+
+function setInteractiveRating(rating) {
+  document.getElementById("selectedRating").value = rating;
+  const stars = document.querySelectorAll("#reviewRatingInput span");
+  stars.forEach(s => {
+    if (parseInt(s.getAttribute("data-val")) === rating) {
+      s.classList.add("active");
+    } else {
+      s.classList.remove("active");
+    }
+  });
+}
+
+function submitSellerReview(email) {
+  const rating = document.getElementById("selectedRating").value;
+  const comment = document.getElementById("reviewCommentInput").value.trim();
+  if (!comment) {
+    showToast("Lütfen değerlendirme yorumunuzu yazın.", "error");
+    return;
+  }
+  const currentUser = getCurrentUser();
+  if (!currentUser) return;
+  
+  addSellerReview(email, rating, comment, currentUser.name);
+  renderPage();
+}
+
+function openEditModal(id, name, price, cat, desc) {
+  document.getElementById("edit-prod-id").value = id;
+  document.getElementById("edit-prod-name").value = name;
+  document.getElementById("edit-prod-price").value = price;
+  document.getElementById("edit-prod-cat").value = cat;
+  document.getElementById("edit-prod-desc").value = desc;
+  
+  document.getElementById("editModalBackdrop").classList.add("show");
+}
+
+function closeEditModal() {
+  document.getElementById("editModalBackdrop").classList.remove("show");
+}
+
+function saveListingChanges() {
+  const id = document.getElementById("edit-prod-id").value;
+  const name = document.getElementById("edit-prod-name").value.trim();
+  const price = document.getElementById("edit-prod-price").value;
+  const cat = document.getElementById("edit-prod-cat").value;
+  const desc = document.getElementById("edit-prod-desc").value.trim();
+  
+  if (!name || !price || !desc) {
+    showToast("Lütfen tüm alanları doldurun.", "error");
+    return;
+  }
+  
+  const success = updateProductDetails(id, name, price, cat, desc);
+  if (success) {
+    closeEditModal();
+    renderPage();
+  }
+}
+
+function markAsSoldClick(id) {
+  if (!confirm("Bu ürünü satıldı olarak işaretlemek istediğinizden emin misiniz? Bu işlem geri alınamaz.")) return;
+  const success = markProductAsSold(id);
+  if (success) {
+    renderPage();
+  }
+}
+
+function saveProfile() {
+  const user = getCurrentUser();
+  if (!user) return;
+  const newName = document.getElementById("edit-name").value.trim();
+  const newPass = document.getElementById("edit-pass").value;
+  if (!newName) { showToast("❌ Ad soyad boş olamaz.", "error"); return; }
+  if (newPass && newPass.length < 6) { showToast("❌ Şifre en az 6 karakter olmalı.", "error"); return; }
+  user.name = newName;
+  if (newPass) user.pass = newPass;
+  localStorage.setItem("currentUser", JSON.stringify(user));
+  const users = JSON.parse(localStorage.getItem("users") || "[]");
+  const idx = users.findIndex(u => u.email === user.email);
+  if (idx !== -1) { users[idx] = user; localStorage.setItem("users", JSON.stringify(users)); }
+  document.getElementById("edit-pass").value = "";
+  showToast("✅ Bilgileriniz güncellendi!");
+  
+  checkUserSession();
+  renderPage();
+}
+
+function deleteListing(id) {
+  if (!confirm("Bu ilanı silmek istiyor musunuz?")) return;
+  const all = JSON.parse(localStorage.getItem("products") || "[]").filter(p => p.id !== id);
+  localStorage.setItem("products", JSON.stringify(all));
+  showToast("🗑 İlan silindi.", "success");
+  renderPage();
+}
+
+function doLogout() {
+  if (!confirm("Çıkış yapmak istediğinize emin misiniz?")) return;
+  localStorage.removeItem("currentUser");
+  window.location.href = "login.html";
+}
+
+renderPage();
+</script>
+</body>
+</html>
